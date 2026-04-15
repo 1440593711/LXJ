@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>聆心镜 · AI 心理疏导</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">聆</div>
+          <div class="brandText">
+            <div class="title">聆心镜</div>
+            <div class="subtitle">聆心镜 · 温柔陪伴每一刻</div>
+          </div>
+        </div>
+        <div class="headerRight">
+          <div class="headerTag">基础功能（聊天、测评、疏导、日记、资源库）全程免费</div>
+          <button id="newSessionBtn" class="btn btnGhost" type="button">新对话</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <aside class="sidebar">
+          <button id="tabChat" class="tab tabActive" type="button">AI 心理对话</button>
+          <button id="tabAssess" class="tab" type="button">心理自我测评</button>
+          <button id="tabResources" class="tab" type="button">心理自助资源库</button>
+          <button id="tabDiary" class="tab" type="button">情绪日记</button>
+          <button id="tabHistory" class="tab" type="button">历史聊天（本地）</button>
+          <div class="hintBox">
+            <div class="hintTitle">小提示</div>
+            <div class="hintText">
+              你不需要把一切讲得很清楚。<br />
+              先说“我现在的感觉”，也完全可以。
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div id="viewChat" class="view viewActive">
+            <div class="chipsBar">
+              <div class="chipsTitle">快速提问</div>
+              <div id="chips" class="chips" aria-label="快速提问建议"></div>
+              <button id="nightBtn" class="btn btnGhost chipsBtn" type="button">晚间问答</button>
+            </div>
+            <div id="chatList" class="chatList" aria-live="polite"></div>
+            <div class="composer">
+              <textarea
+                id="chatInput"
+                class="chatInput"
+                rows="2"
+                placeholder="慢慢说，我一直在。你想从哪里开始？"
+              ></textarea>
+              <div class="composerRight">
+                <button id="saveChatBtn" class="btn btnGhost" type="button">保存</button>
+                <button id="sendBtn" class="btn btnPrimary" type="button">发送</button>
+              </div>
+            </div>
+            <div class="barFooter">
+              <div id="counselInfoInline" class="counselInline"></div>
+              <button id="counselBtn" class="btn btnGhost" type="button">预约校内心理咨询</button>
+            </div>
+          </div>
+
+          <div id="viewAssess" class="view">
+            <div class="assessHeader">
+              <div class="assessTitle">心理自我测评 · 心理状态洞察报告</div>
+              <div class="assessDesc">按最近两周感受作答（0-3 分）。提交后会生成洞察报告，并由聆心镜自动发起针对性疏导对话与资源推荐。</div>
+            </div>
+
+            <form id="assessForm" class="assessForm">
+              <div id="assessQuestions"></div>
+
+              <div class="assessActions">
+                <button id="assessBtn" class="btn btnPrimary" type="submit">提交测评并生成报告</button>
+                <button id="assessResetBtn" class="btn btnGhost" type="button">清空重填</button>
+              </div>
+            </form>
+
+            <div id="report" class="report hidden">
+              <div class="reportTitle">《心理状态洞察报告》</div>
+              <div id="reportSummary" class="reportSummary"></div>
+              <div class="reportGrid">
+                <div class="card">
+                  <div class="cardTitle">焦虑（0-9）</div>
+                  <div id="scoreAnxiety" class="cardValue">-</div>
+                </div>
+                <div class="card">
+                  <div class="cardTitle">压力（0-9）</div>
+                  <div id="scoreStress" class="cardValue">-</div>
+                </div>
+                <div class="card">
+                  <div class="cardTitle">情绪（0-9）</div>
+                  <div id="scoreMood" class="cardValue">-</div>
+                </div>
+              </div>
+              <div class="reportTitle2">个性化行动建议</div>
+              <ul id="reportSuggestions" class="reportList"></ul>
+              <div class="reportTitle2">适配资源推荐</div>
+              <div id="reportResources" class="resMini"></div>
+              <div class="reportNote">
+                可对接高校心理咨询中心，一键预约专业咨询（入口已预留）。若你处在安全风险中，请优先联系身边可信任的人或拨打当地紧急电话。
+              </div>
+            </div>
+          </div>
+
+          <div id="viewResources" class="view">
+            <div class="assessHeader">
+              <div class="assessTitle">心理自助资源库</div>
+              <div class="assessDesc">这里是一些温柔、可直接使用的自助资源。系统会根据你的测评结果优先推荐更适合的内容。</div>
+            </div>
+            <div class="assessForm">
+              <div class="reportTitle2">为你推荐</div>
+              <div id="resourcesRecommended" class="resList"></div>
+              <div class="reportTitle2">全部资源</div>
+              <div id="resourcesAll" class="resList"></div>
+            </div>
+          </div>
+
+          <div id="viewDiary" class="view">
+            <div class="assessHeader">
+              <div class="assessTitle">情绪日记</div>
+              <div class="assessDesc">写下来也是一种释放。保存后，聆心镜会给你一句温柔回应。</div>
+            </div>
+            <div class="assessForm">
+              <div class="diaryBox">
+                <div class="diaryRow">
+                  <input id="diaryDate" class="input" type="date" />
+                  <select id="diaryMood" class="input">
+                    <option value="">心情标签（可选）</option>
+                    <option value="平静">平静</option>
+                    <option value="焦虑">焦虑</option>
+                    <option value="压力大">压力大</option>
+                    <option value="低落">低落</option>
+                    <option value="烦躁">烦躁</option>
+                    <option value="委屈">委屈</option>
+                    <option value="孤独">孤独</option>
+                  </select>
+                </div>
+                <textarea id="diaryContent" class="chatInput" rows="6" placeholder="今天我想记下……"></textarea>
+                <div class="diaryActions">
+                  <button id="diarySaveBtn" class="btn btnPrimary" type="button">保存日记</button>
+                  <button id="diaryRefreshBtn" class="btn btnGhost" type="button">刷新列表</button>
+                </div>
+                <div id="diaryFeedback" class="diaryFeedback"></div>
+              </div>
+
+              <div class="reportTitle2">历史日记</div>
+              <div id="diaryList" class="diaryList"></div>
+            </div>
+          </div>
+
+          <div id="viewHistory" class="view">
+            <div class="assessHeader">
+              <div class="assessTitle">历史聊天（仅本地保存）</div>
+              <div class="assessDesc">你可以选择保存/查看/清除。本地保存不会上传服务器。</div>
+            </div>
+            <div class="assessForm">
+              <div class="diaryActions">
+                <button id="historyClearBtn" class="btn btnGhost" type="button">清除本地历史</button>
+              </div>
+              <div id="historyList" class="diaryList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footerText">
+          聆心镜 · 公益免费 · 仅用于心理支持与自助，不替代专业诊疗<br />
+          隐私提示：聊天记录（如你选择保存）、测评数据、情绪日记均进行加密处理，仅用于个人心理评估与支持，不泄露任何个人信息。
+        </div>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
