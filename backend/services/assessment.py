@@ -1,34 +1,37 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Tuple
+from typing import Any, Dict, List, Literal
 
 
 def assessment_questions() -> List[Dict[str, Any]]:
     """
-    12 questions (0-3): college scenes. Frontend should render from this.
+    标准化筛查题项：
+    - GAD-7（q1-q7，焦虑）
+    - PHQ 核心 5 题（q8-q12，情绪相关）
+    评估时间范围：最近两周。
     """
     return [
-        {"key": "q1", "dim": "anxiety", "text": "临近考试/考核时，我会明显紧张或担心"},
-        {"key": "q2", "dim": "anxiety", "text": "我会反复想着“万一出错/考不好怎么办”"},
-        {"key": "q3", "dim": "anxiety", "text": "我会出现心慌、坐立不安或胸口发紧"},
-        {"key": "q4", "dim": "stress", "text": "我觉得作业/论文/DDL 让我喘不过气"},
-        {"key": "q5", "dim": "stress", "text": "我常觉得“怎么都做不完”，很难停下来休息"},
-        {"key": "q6", "dim": "stress", "text": "我会因为压力变得更容易烦躁或敏感"},
-        {"key": "q7", "dim": "mood", "text": "我感到疲惫、提不起精神"},
-        {"key": "q8", "dim": "mood", "text": "我对很多事兴趣下降或开心不起来"},
-        {"key": "q9", "dim": "mood", "text": "我更常自责或否定自己"},
-        {"key": "q10", "dim": "social", "text": "我会回避社交/不想与人相处，觉得很耗"},
-        {"key": "q11", "dim": "sleep", "text": "我睡眠受影响（难入睡/易醒/多梦）"},
-        {"key": "q12", "dim": "self", "text": "我常觉得自己不够好，缺少被肯定的感觉"},
+        {"key": "q1", "dim": "anxiety", "scale": "GAD-7", "text": "感到紧张、焦虑或心神不定"},
+        {"key": "q2", "dim": "anxiety", "scale": "GAD-7", "text": "无法停止或控制担忧"},
+        {"key": "q3", "dim": "anxiety", "scale": "GAD-7", "text": "对各种各样的事情担忧过多"},
+        {"key": "q4", "dim": "anxiety", "scale": "GAD-7", "text": "很难放松下来"},
+        {"key": "q5", "dim": "anxiety", "scale": "GAD-7", "text": "由于不安而无法静坐"},
+        {"key": "q6", "dim": "anxiety", "scale": "GAD-7", "text": "变得容易烦恼或急躁"},
+        {"key": "q7", "dim": "anxiety", "scale": "GAD-7", "text": "感到好像将有可怕的事情发生"},
+        {"key": "q8", "dim": "mood", "scale": "PHQ-core", "text": "做事时提不起劲或没有兴趣"},
+        {"key": "q9", "dim": "mood", "scale": "PHQ-core", "text": "感到心情低落、沮丧或绝望"},
+        {"key": "q10", "dim": "sleep", "scale": "PHQ-core", "text": "入睡困难、睡不安稳或睡得过多"},
+        {"key": "q11", "dim": "mood", "scale": "PHQ-core", "text": "感到疲倦或没有活力"},
+        {"key": "q12", "dim": "self", "scale": "PHQ-core", "text": "觉得自己很糟，或觉得自己很失败，让自己或家人失望"},
     ]
 
 
 def answer_options() -> List[Dict[str, Any]]:
     return [
-        {"value": 0, "label": "0 从不"},
-        {"value": 1, "label": "1 偶尔"},
-        {"value": 2, "label": "2 经常"},
-        {"value": 3, "label": "3 几乎总是"},
+        {"value": 0, "label": "0 完全没有"},
+        {"value": 1, "label": "1 好几天"},
+        {"value": 2, "label": "2 一半以上天数"},
+        {"value": 3, "label": "3 几乎每天"},
     ]
 
 
@@ -42,7 +45,9 @@ def _clamp(v: Any) -> int:
 
 def score(answers: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Returns structured report for assessment -> insight -> intervention.
+    结构化输出，基于标准化分值：
+    - GAD-7：0-21
+    - PHQ 核心 5 题：0-15
     """
     dims = {"anxiety": 0, "stress": 0, "mood": 0, "social": 0, "sleep": 0, "self": 0}
     qmap = {q["key"]: q["dim"] for q in assessment_questions()}
@@ -51,7 +56,14 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
         if dim:
             dims[dim] += _clamp(v)
 
-    total = sum(dims.values())
+    gad_total = sum(_clamp((answers or {}).get(f"q{i}", 0)) for i in range(1, 8))
+    phq_total = sum(_clamp((answers or {}).get(f"q{i}", 0)) for i in range(8, 13))
+    total = gad_total + phq_total
+
+    # 兼容前端已有 0-9 展示卡片
+    anxiety_score_0_9 = round(gad_total * 9 / 21)
+    mood_score_0_9 = round(phq_total * 9 / 15)
+    stress_score_0_9 = min(9, round(((gad_total / 21) * 0.6 + (phq_total / 15) * 0.4) * 9))
 
     def lv0_9(v: int) -> Literal["low", "mid", "high"]:
         if v >= 7:
@@ -62,29 +74,29 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
 
     tag = "well"
     title = "心理状态良好"
-    interpretation = "从你的回答来看，你的整体状态比较稳定。即便有波动，也更像是可调节的日常压力反应。"
+    interpretation = "从标准化筛查结果看，你当前整体状态相对稳定。若有波动，也更像可调节的短期压力反应。"
 
-    if total >= 22 or dims["stress"] >= 8:
+    if phq_total >= 10 or gad_total >= 15:
         tag, title = "stress_overload", "压力过大"
-        interpretation = "你可能正在承受较高的任务负荷与期待，容易出现疲惫、烦躁或被催促感。"
-    elif dims["anxiety"] >= 7:
+        interpretation = "标准化结果提示你近期负担较重，焦虑或低落反应偏明显，建议优先减负并尽早获得支持。"
+    elif gad_total >= 10:
         tag, title = "anxiety_moderate", "中度焦虑倾向"
-        interpretation = "你近期的紧张与担心偏多，可能伴随对不确定的敏感、反复思考或身体紧绷。"
-    elif dims["anxiety"] >= 4:
+        interpretation = "标准化结果显示近期焦虑反应偏多，可能伴随持续担心、放松困难或身体紧绷。"
+    elif gad_total >= 5:
         tag, title = "anxiety_mild", "轻度焦虑倾向"
-        interpretation = "你可能在某些情境下更容易紧张或担心，这是压力下常见的反应。"
-    elif dims["mood"] >= 6 or (dims["mood"] >= 4 and dims["self"] >= 2):
-        tag, title = "mood_fluctuation", "轻度情绪波动"
-        interpretation = "你可能更容易疲惫、低落或自我否定，情绪需要被温柔照顾与恢复。"
-    elif dims["sleep"] >= 2 and (dims["anxiety"] >= 4 or dims["stress"] >= 4):
+        interpretation = "标准化结果显示你在部分情境下更容易紧张担心，这是常见的压力反应。"
+    elif phq_total >= 6:
+        tag, title = "mood_fluctuation", "轻中度情绪波动"
+        interpretation = "标准化结果显示你近期可能存在持续低落或精力下降，情绪需要更多照顾与恢复。"
+    elif dims["sleep"] >= 2 and (gad_total >= 5 or phq_total >= 4):
         tag, title = "sleep_affected", "睡眠受影响"
-        interpretation = "你的睡眠可能被压力或担心牵动，先把夜晚安稳下来会很关键。"
+        interpretation = "你的睡眠可能正被压力或情绪牵动，先把夜间节律稳住会很关键。"
 
     actions: List[str]
     auto_message: str
     if tag == "stress_overload":
         actions = [
-            "做一次“减负清单”：分成 必须今天做 / 本周做 / 可以放下。先只抓 1 件必须的。",
+            "做一次“减负清单”：分成必须今天做 / 本周做 / 可以放下。先只抓 1 件必须的。",
             "把任务切到 25 分钟一段：完成一段就允许自己停 5 分钟。",
             "练习自我接纳句式：把“必须完美”换成“先做到足够好”。",
         ]
@@ -106,7 +118,7 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
         actions = [
             "把照顾自己放回日程：先从“按时吃一顿热饭/洗个热水澡/晒 10 分钟太阳”选 1 个。",
             "把自我否定换成事实句：今天我做到了什么（写 3 条就够）。",
-            "找一个安全的人或地点：和朋友聊 10 分钟/去图书馆坐一会儿，让自己不那么孤单。",
+            "找一个安全的人或地点：和朋友聊 10 分钟 / 去图书馆坐一会儿，让自己不那么孤单。",
         ]
         auto_message = (
             f"我看到了你的测评结果：**{title}**。\n\n{interpretation}\n\n"
@@ -124,7 +136,7 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
         )
     else:
         actions = [
-            "每天给自己 10 分钟“什么都不证明”的时间：散步/拉伸/静坐都可以。",
+            "每天给自己 10 分钟“什么都不证明”的时间：散步 / 拉伸 / 静坐都可以。",
             "用一句更温柔的话替换责备：把“我怎么这么差”换成“我已经很努力了，我先稳住”。",
             "睡前把明天要做的事写成 3 条就停，给大脑一个收尾信号。",
         ]
@@ -135,14 +147,26 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
 
     overall = {
         "dims": {
-            "anxiety": {"score": dims["anxiety"], "level": lv0_9(dims["anxiety"])},
-            "stress": {"score": dims["stress"], "level": lv0_9(dims["stress"])},
-            "mood": {"score": dims["mood"], "level": lv0_9(dims["mood"])},
+            "anxiety": {
+                "score": anxiety_score_0_9,
+                "level": lv0_9(anxiety_score_0_9),
+                "raw": gad_total,
+                "max": 21,
+                "scale": "GAD-7",
+            },
+            "stress": {"score": stress_score_0_9, "level": lv0_9(stress_score_0_9)},
+            "mood": {
+                "score": mood_score_0_9,
+                "level": lv0_9(mood_score_0_9),
+                "raw": phq_total,
+                "max": 15,
+                "scale": "PHQ-core(5)",
+            },
             "social": {"score": dims["social"], "level": "mid" if dims["social"] >= 2 else "low"},
             "sleep": {"score": dims["sleep"], "level": "mid" if dims["sleep"] >= 2 else "low"},
             "self": {"score": dims["self"], "level": "mid" if dims["self"] >= 2 else "low"},
         },
-        "total": {"score": total, "level": "high" if total >= 22 else ("mid" if total >= 14 else "low")},
+        "total": {"score": total, "level": "high" if total >= 20 else ("mid" if total >= 10 else "low")},
     }
 
     return {
@@ -152,5 +176,6 @@ def score(answers: Dict[str, Any]) -> Dict[str, Any]:
         "actions": actions,
         "overall": overall,
         "auto_message": auto_message,
+        "standard_scale_note": "本测评采用标准化筛查题项（GAD-7 + PHQ 核心 5 题），共 12 题，仅用于心理状态初筛，不替代临床诊断。",
     }
 

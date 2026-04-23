@@ -318,6 +318,144 @@ body{
 .resMeta{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
 .resLink{margin-top:8px;display:inline-block;font-size:12px;color:var(--primary2);text-decoration:none;font-weight:800}
 .resContent{margin-top:8px;font-size:12px;color:var(--text);line-height:1.6;white-space:pre-wrap}
+.vinylPlayerWrap{
+  margin-top:12px;
+  padding:12px;
+  border-radius:16px;
+  background:linear-gradient(180deg,#fff9f4 0%, #fff 100%);
+  border:1px solid #f2dfd2;
+}
+.vinylPlayer{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  padding:0;
+}
+.vinylDisc{
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%, #141416 0 18px, #0d0d0f 18px 26px, #1d1d21 26px 30px, #0f0f11 30px 100%);
+  border:2px solid #232329;
+  position:relative;
+  box-shadow:0 10px 18px rgba(28,20,18,.2);
+}
+.vinylGroove{
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:
+    inset 0 0 0 4px rgba(255,255,255,.03),
+    inset 0 0 0 10px rgba(255,255,255,.02);
+}
+.vinylCenter{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%, -50%);
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #f8d7bc 0%, #e4b992 70%, #d19f76 100%);
+  border:1px solid #d1a37f;
+}
+.vinylArm{
+  width:44px;
+  height:6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#edd6c0 0%, #caa487 100%);
+  transform-origin:left center;
+  transform:rotate(-24deg);
+  transition:transform .25s ease;
+  position:relative;
+}
+.vinylArm::after{
+  content:"";
+  position:absolute;
+  right:-3px;
+  top:-3px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#f4e8de;
+  border:1px solid #dcc4b2;
+}
+.vinylHint{
+  font-size:12px;
+  color:#8e6e57;
+  background:#fff7f0;
+  border:1px solid #f3decf;
+  padding:6px 10px;
+  border-radius:999px;
+}
+.vinylPlayer.isPlaying .vinylDisc{
+  animation:vinylSpin 2.2s linear infinite;
+}
+.vinylPlayer.isPlaying .vinylArm{
+  transform:rotate(-8deg);
+}
+.vinylControls{
+  margin-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.vinylTimeRow,
+.vinylVolumeRow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.vinylTimeCurrent,
+.vinylTimeTotal,
+.vinylVolumeLabel{
+  font-size:12px;
+  color:#8a6c57;
+  min-width:40px;
+}
+.vinylProgress,
+.vinylVolume{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#f1d8c3 0%, #ecd1ba 100%);
+  outline:none;
+}
+.vinylProgress::-webkit-slider-thumb,
+.vinylVolume::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#fff;
+  border:1px solid #d7b9a0;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+  cursor:pointer;
+}
+.vinylProgress::-moz-range-thumb,
+.vinylVolume::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#fff;
+  border:1px solid #d7b9a0;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+  cursor:pointer;
+}
+@keyframes vinylSpin{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
 
 .input{
   border:1px solid var(--line);
@@ -365,6 +503,26 @@ body{
 .diaryMood{font-size:12px;color:var(--primary2);font-weight:800}
 .diaryDeleteBtn{padding:6px 10px;font-size:12px}
 .diaryText{margin-top:8px;font-size:12px;color:var(--text);line-height:1.6;white-space:pre-wrap}
+.mindTrendBox{
+  margin-top:10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:linear-gradient(180deg,#fffaf4 0%, #fff 100%);
+  padding:12px;
+}
+.mindTrendSvg{
+  width:100%;
+  height:240px;
+  display:block;
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(250,238,226,.55) 0%, rgba(255,255,255,.95) 100%);
+}
+.mindTrendLegend{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
 
 .barFooter{
   border-top:1px solid var(--line);
